@@ -67,3 +67,6 @@ README.html
 !tests/**/*.pdf
 !inst/**/*.xlsx
 !inst/**/*.pdf
+
+# testing script
+trial.R

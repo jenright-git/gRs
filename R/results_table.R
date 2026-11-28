@@ -307,7 +307,11 @@ results_table <- function(
     location_label = location_label
   )
 
-  build <- if (identical(layout, "analytes_down")) results_gt_down else results_gt
+  build <- if (identical(layout, "analytes_down")) {
+    results_gt_down
+  } else {
+    results_gt
+  }
   build(
     xtab,
     page = page,
@@ -415,7 +419,10 @@ results_crosstab <- function(
       "`criteria_col`, e.g. criteria_col = c(criteria_95, criteria_99)."
     )
   }
-  absent <- setdiff(c("location_code", "chem_name", "concentration"), names(data))
+  absent <- setdiff(
+    c("location_code", "chem_name", "concentration"),
+    names(data)
+  )
   if (length(absent) > 0) {
     stop(
       "`data` is missing required columns: ",
@@ -451,7 +458,11 @@ results_crosstab <- function(
   )
   lead <- c(if (include_zone) zone_name, "location_code", unname(ids))
   groups <- resolve_named_columns(group_by, data, "group_by")
-  sort_cols <- unname(resolve_named_columns(sort_analytes_by, data, "sort_analytes_by"))
+  sort_cols <- unname(resolve_named_columns(
+    sort_analytes_by,
+    data,
+    "sort_analytes_by"
+  ))
   lacking <- c(
     if (length(groups) == 0) "`group_by`",
     if (length(statistics) == 0) "`statistics`"
@@ -487,14 +498,22 @@ results_crosstab <- function(
     lacking <- setdiff(verdicts, names(data))
     if (length(lacking) > 0) {
       stop(
-        "Guideline set ", set, " has no ", toString(lacking), " column. ",
+        "Guideline set ",
+        set,
+        " has no ",
+        toString(lacking),
+        " column. ",
         "Join it with join_action_levels(), which writes them."
       )
     }
   }
-  if (length(sets) == 0 && analyte_filter %in% c("with_guideline", "exceeding")) {
+  if (
+    length(sets) == 0 && analyte_filter %in% c("with_guideline", "exceeding")
+  ) {
     stop(
-      "`analytes = \"", analyte_filter, "\"` keeps analytes by their ",
+      "`analytes = \"",
+      analyte_filter,
+      "\"` keeps analytes by their ",
       "guidelines, but no guideline set is shown. Name the sets in ",
       "`criteria_col`, or use analytes = \"all\".",
       call. = FALSE
@@ -608,9 +627,9 @@ results_crosstab <- function(
       exceeded
     })
 
-    joined_lor <- sum(rowSums(exceeds[kept, , drop = FALSE] & nd[kept],
-      na.rm = TRUE
-    ) > 0)
+    joined_lor <- sum(
+      rowSums(exceeds[kept, , drop = FALSE] & nd[kept], na.rm = TRUE) > 0
+    )
     if (!highlight_lor && joined_lor > 0) {
       message(
         joined_lor,
@@ -654,7 +673,13 @@ results_crosstab <- function(
   }
 
   # --- which analytes to show, and the samples left with something to show
-  shown <- analytes_to_show(analyte_filter, conc_m, nd_m, fill_m, guideline_text)
+  shown <- analytes_to_show(
+    analyte_filter,
+    conc_m,
+    nd_m,
+    fill_m,
+    guideline_text
+  )
   filtered <- list(
     analytes = analyte_filter,
     shown = sum(shown),
@@ -672,11 +697,17 @@ results_crosstab <- function(
     keep_rows <- rowSums(!is.na(conc_m[, shown, drop = FALSE])) > 0
     filtered$dropped_rows <- sum(!keep_rows)
     message(
-      "Showing ", sum(shown), " of ", n_col, " analytes (",
-      ANALYTE_FILTER_TEXT[[analyte_filter]], ")",
+      "Showing ",
+      sum(shown),
+      " of ",
+      n_col,
+      " analytes (",
+      ANALYTE_FILTER_TEXT[[analyte_filter]],
+      ")",
       if (filtered$dropped_rows > 0) {
         paste0(
-          "; ", filtered$dropped_rows,
+          "; ",
+          filtered$dropped_rows,
           " sample(s) left with no result to show were left out"
         )
       },
@@ -798,7 +829,9 @@ resolve_named_columns <- function(cols, data, arg) {
   }
   if (!is.character(cols)) {
     stop(
-      "`", arg, "` must be a character vector of column names, e.g. ",
+      "`",
+      arg,
+      "` must be a character vector of column names, e.g. ",
       "\"monitoring_round\".",
       call. = FALSE
     )
@@ -835,10 +868,16 @@ stop_if_absent <- function(cols, data, arg) {
   }
   hints <- unique(unlist(lapply(absent, near_names, names(data))))
   stop(
-    "`", arg, "` names column(s) `data` does not have: ",
+    "`",
+    arg,
+    "` names column(s) `data` does not have: ",
     toString(absent),
     ".",
-    if (length(hints) > 0) paste0(" Did you mean ", toString(hints), "?") else "",
+    if (length(hints) > 0) {
+      paste0(" Did you mean ", toString(hints), "?")
+    } else {
+      ""
+    },
     call. = FALSE
   )
 }
@@ -1043,7 +1082,9 @@ page_spec <- function(paper_size, orientation) {
     )
   }
   orientation <- tolower(orientation)
-  if (length(orientation) != 1 || !orientation %in% c("landscape", "portrait")) {
+  if (
+    length(orientation) != 1 || !orientation %in% c("landscape", "portrait")
+  ) {
     stop("`orientation` must be \"landscape\" or \"portrait\".", call. = FALSE)
   }
   c(PAPER_SIZES[[size]], list(orientation = orientation))
@@ -1178,7 +1219,9 @@ resolve_set_colours <- function(colours, sets, full, labels = full) {
   if (is.null(colours)) {
     if (k > length(palette)) {
       warning(
-        "More than ", length(palette), " guideline sets, so the default ",
+        "More than ",
+        length(palette),
+        " guideline sets, so the default ",
         "colours repeat. Give each set its own in `criteria_colours`.",
         call. = FALSE
       )
@@ -1206,7 +1249,9 @@ resolve_set_colours <- function(colours, sets, full, labels = full) {
     return(out)
   }
 
-  out[match_sets(nms, sets, full, labels, "criteria_colours")] <- unname(colours)
+  out[match_sets(nms, sets, full, labels, "criteria_colours")] <- unname(
+    colours
+  )
   out
 }
 
@@ -1227,7 +1272,9 @@ match_sets <- function(keys, sets, full, labels = full, arg) {
   where[is.na(where)] <- match(keys[is.na(where)], labels)
   if (anyNA(where)) {
     stop(
-      "`", arg, "` names no guideline set in the table: ",
+      "`",
+      arg,
+      "` names no guideline set in the table: ",
       toString(keys[is.na(where)]),
       ". Name a set by its column (",
       toString(sets),
@@ -1296,7 +1343,9 @@ check_flag <- function(x, arg) {
 check_choice <- function(x, choices, arg) {
   if (!is.character(x) || length(x) != 1 || !x %in% choices) {
     stop(
-      "`", arg, "` must be one of ",
+      "`",
+      arg,
+      "` must be one of ",
       toString(paste0("\"", choices, "\"")),
       ".",
       call. = FALSE
@@ -1373,7 +1422,8 @@ analytes_to_show <- function(filter, conc, nd, fill, guideline_text) {
       nzchar(guideline_text),
       nrow = nrow(guideline_text),
       ncol = ncol(guideline_text)
-    )) > 0,
+    )) >
+      0,
     exceeding = colSums(!is.na(fill)) > 0
   )
 }
@@ -1474,7 +1524,10 @@ results_statistics <- function(xtab, which, by_group) {
   scopes <- list()
   if (by_group && !is.null(xtab$group)) {
     for (g in unique(xtab$group)) {
-      scopes[[length(scopes) + 1]] <- list(scope = g, rows = which(xtab$group == g))
+      scopes[[length(scopes) + 1]] <- list(
+        scope = g,
+        rows = which(xtab$group == g)
+      )
     }
   }
   scopes[[length(scopes) + 1]] <- list(
@@ -1717,9 +1770,8 @@ results_notes <- function(xtab, notes) {
   if (length(shown) > 0) {
     if (any(c("min", "max") %in% shown)) {
       out[[length(out) + 1]] <- line(paste(
-        "Minimum: the lowest result, with < where a non-detect is the lowest.",
-        "Maximum: the highest detected result; where nothing was detected,",
-        "the highest LOR, with <."
+        "Minimum: the lowest result, including non-detects.",
+        "Maximum: the highest detected result or highest LOR."
       ))
     }
     calculated <- intersect(SUBSTITUTED_STATISTICS, shown)
@@ -1731,18 +1783,18 @@ results_notes <- function(xtab, notes) {
     }
     if (any(!is.na(xtab$stats$set))) {
       out[[length(out) + 1]] <- line(paste0(
-        "Exceedances: the results above each guideline",
+        "Exceedances: the count of results above each guideline",
         if (xtab$highlight_lor) {
           ", counting non-detects whose LOR is above it"
         } else {
           ""
         },
-        "; - where an analyte has no guideline in that set."
+        "; - where no guideline value is applied."
       ))
     }
     if (any(!is.na(xtab$stats$scope))) {
       out[[length(out) + 1]] <- line(
-        "Statistics are given for each group and for the whole table."
+        "Statistics are provided for each group and for the whole table."
       )
     }
   }
@@ -1750,8 +1802,13 @@ results_notes <- function(xtab, notes) {
   filtered <- xtab$filtered
   if (!identical(filtered$analytes, "all")) {
     out[[length(out) + 1]] <- line(paste0(
-      "Only analytes ", ANALYTE_FILTER_TEXT[[filtered$analytes]],
-      " are shown (", filtered$shown, " of ", filtered$of, ")."
+      "Only analytes ",
+      ANALYTE_FILTER_TEXT[[filtered$analytes]],
+      " are shown (",
+      filtered$shown,
+      " of ",
+      filtered$of,
+      ")."
     ))
   }
   if (xtab$shared > 0) {
@@ -1761,7 +1818,8 @@ results_notes <- function(xtab, notes) {
     ))
   }
   out[[length(out) + 1]] <- line(paste0(
-    "Generated ", format(Sys.Date(), "%d/%m/%Y"), " with gRs."
+    "Generated ",
+    format(Sys.Date(), "%d/%m/%Y")
   ))
   if (is.character(notes)) {
     for (extra in notes) {
@@ -1776,8 +1834,8 @@ results_notes <- function(xtab, notes) {
 #'
 #' @param calculated the ones shown, from `SUBSTITUTED_STATISTICS`
 #' @param lor_multiplier what a non-detect's LOR was multiplied by
-#' @returns a single line of text, e.g. "Mean and median: of the results as
-#'   reported, with non-detects at their LOR, to 4 significant figures."
+#' @returns a single line of text, e.g. "Mean and median using 0.5 x LOR for
+#'   non-detects. All statistics reported to 4 significant figures."
 #' @noRd
 statistics_basis_note <- function(calculated, lor_multiplier) {
   names <- tolower(unname(STATISTIC_LABELS[calculated]))
@@ -1792,19 +1850,9 @@ statistics_basis_note <- function(calculated, lor_multiplier) {
 
   paste0(
     heading,
-    ": of the results ",
-    if (is.null(lor_basis(lor_multiplier))) {
-      "as reported, with non-detects at their LOR"
-    } else {
-      paste0("with non-detects at ", format(lor_multiplier), "x their LOR")
-    },
-    ", to 4 significant figures",
-    if ("std_dev" %in% calculated) {
-      "; - for the standard deviation of a single result"
-    } else {
-      ""
-    },
-    "."
+    " using ",
+    format(lor_multiplier),
+    " x LOR for non-detects. All statistics reported to 4 significant figures."
   )
 }
 
@@ -2008,7 +2056,11 @@ results_gt <- function(
   lines_lead[is_sample, ] <- ids[axis$index[is_sample], , drop = FALSE]
   lines_value[is_sample, ] <- cells[axis$index[is_sample], , drop = FALSE]
   lines_lead[!is_sample, 1] <- stats$label[axis$index[!is_sample]]
-  lines_value[!is_sample, ] <- stats$text[axis$index[!is_sample], , drop = FALSE]
+  lines_value[!is_sample, ] <- stats$text[
+    axis$index[!is_sample],
+    ,
+    drop = FALSE
+  ]
 
   set_rows <- matrix("", k, n_lead)
   set_rows[, 1] <- xtab$set_labels
@@ -2099,7 +2151,10 @@ results_gt <- function(
 
   # --- the zone and location, as the house sheets set them
   id_style <- function(fill, font) {
-    list(gt::cell_fill(color = fill), gt::cell_text(color = font, weight = "bold"))
+    list(
+      gt::cell_fill(color = fill),
+      gt::cell_text(color = font, weight = "bold")
+    )
   }
   if (xtab$include_zone) {
     tbl <- gt::tab_style(
@@ -2162,7 +2217,10 @@ results_gt <- function(
         tbl <- gt::tab_style(
           tbl,
           style = gt::cell_fill(color = xtab$set_colours[[j]]),
-          locations = gt::cells_body(columns = column, rows = sample_row[shaded])
+          locations = gt::cells_body(
+            columns = column,
+            rows = sample_row[shaded]
+          )
         )
       }
     }
@@ -2173,7 +2231,10 @@ results_gt <- function(
     tbl <- gt::tab_style(
       tbl,
       style = gt::cell_fill(color = RESULTS_STATS_FILL),
-      locations = gt::cells_body(columns = c(lead_names[-1], analyte_names), rows = stat_row)
+      locations = gt::cells_body(
+        columns = c(lead_names[-1], analyte_names),
+        rows = stat_row
+      )
     )
     set_of <- stats$set[stat_index]
     plain <- stat_row[is.na(set_of)]
@@ -2279,7 +2340,8 @@ gt_titles_and_notes <- function(tbl, title, notes) {
       key_style <- c(
         if (!is.na(notes$fill[[i]])) {
           paste0(
-            "background-color:", notes$fill[[i]],
+            "background-color:",
+            notes$fill[[i]],
             ";padding:0 4px;border:1px solid #BFBFBF"
           )
         },
@@ -2287,7 +2349,9 @@ gt_titles_and_notes <- function(tbl, title, notes) {
         if (notes$grey[[i]]) paste0("color:", RESULTS_ND_FONT)
       )
       paste0(
-        "<span style=\"", paste(key_style, collapse = ";"), "\">",
+        "<span style=\"",
+        paste(key_style, collapse = ";"),
+        "\">",
         escape_html(key),
         "</span>: ",
         escape_html(notes$meaning[[i]])

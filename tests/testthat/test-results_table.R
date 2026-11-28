@@ -1194,22 +1194,20 @@ test_that("the notes say how the mean, median and SD were worked out", {
 
   expect_true(
     paste(
-      "Mean and median: of the results as reported, with non-detects at",
-      "their LOR, to 4 significant figures."
+      "Mean and median using 1 x LOR for non-detects. All statistics",
+      "reported to 4 significant figures."
     ) %in% meaning(statistics = c("mean", "median"))
   )
   expect_true(
     paste(
-      "Mean, median and standard deviation: of the results with non-detects",
-      "at 0.5x their LOR, to 4 significant figures; - for the standard",
-      "deviation of a single result."
+      "Mean, median and standard deviation using 0.5 x LOR for non-detects.",
+      "All statistics reported to 4 significant figures."
     ) %in% meaning(statistics = TRUE, lor_multiplier = 0.5)
   )
   expect_true(
     paste(
-      "Standard deviation: of the results as reported, with non-detects at",
-      "their LOR, to 4 significant figures; - for the standard deviation of",
-      "a single result."
+      "Standard deviation using 1 x LOR for non-detects. All statistics",
+      "reported to 4 significant figures."
     ) %in% meaning(statistics = "std_dev")
   )
   expect_false(any(grepl("significant figures", meaning(statistics = "n"))))
@@ -1320,7 +1318,7 @@ test_that("the workbook takes lor_multiplier through to the statistic rows", {
     openxlsx::readWorkbook(path, rows = 13:14, cols = 3, colNames = FALSE)[[1]],
     signif(c(mean(substituted), sd(substituted)), 4)
   )
-  expect_true(any(grepl("at 0.5x their LOR", sheet[[1]], fixed = TRUE)))
+  expect_true(any(grepl("using 0.5 x LOR", sheet[[1]], fixed = TRUE)))
 })
 
 test_that("in gt the statistics are rows below the results", {
