@@ -73,7 +73,7 @@ jobs:
           install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))
           pkgs <- trimws(readLines("downstream/tests/packages.txt"))
           pkgs <- pkgs[nzchar(pkgs) & !startsWith(pkgs, "#") & pkgs != "gRs"]
-          pak::pkg_install(c(file.path("local::.", "grs"), pkgs, "testthat"))
+          pak::pkg_install(unique(c(file.path("local::.", "grs"), pkgs, "testthat")))
         shell: Rscript {0}
 
       - name: Run the app's smoke test
