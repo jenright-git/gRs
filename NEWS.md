@@ -1,5 +1,13 @@
 # gRs (development version)
 
+* gRs now requires R 4.1 or later. Its code uses the native pipe `|>`,
+  which earlier versions of R cannot parse, so it never installed on them.
+
+* New `check_grs_schema()` checks that a table has the columns and types
+  gRs expects, for chemistry or water level data. Packages and apps that
+  hand data to gRs (esdatr, DPE, the Shiny apps) can call it in their tests
+  or on upload, and get one clear message listing every problem.
+
 ## Breaking changes
 
 * `create_dt()` has been removed, and with it the dependency on DT. Use

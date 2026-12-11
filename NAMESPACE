@@ -3,6 +3,7 @@
 export("%>%")
 export(action_level_processor)
 export(analyte_summary)
+export(check_grs_schema)
 export(create_gt)
 export(criteria_long)
 export(data_processor)

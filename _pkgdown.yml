@@ -9,6 +9,7 @@ reference:
   contents:
   - data_processor
   - action_level_processor
+  - check_grs_schema
 
 - title: Preparing results
   desc: Collapse duplicates, substitute non-detects, and compare against
